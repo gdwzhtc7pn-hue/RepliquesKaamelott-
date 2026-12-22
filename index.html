@@ -153,6 +153,11 @@
   .banner-top { display: block; margin: calc(env(safe-area-inset-top) + 22px) auto 0; width: 80%; max-width: 340px; height: auto; }
 
   #gifgrid[hidden], .more[hidden], #list[hidden] { display: none !important; }
+  .new {
+    display: inline-block; vertical-align: 2px; margin-left: 4px; padding: 1px 6px 0;
+    font-family: "IM Fell English", serif; font-style: italic; font-size: 11px; letter-spacing: .03em;
+    color: var(--paper); background: var(--rubric); border-radius: 8px;
+  }
   /* Onglets Sons / GIFs */
   .tabs { display: flex; justify-content: center; gap: 0; margin: 10px 0 2px; }
   .tab {
@@ -426,8 +431,11 @@ function render() {
       li.querySelector(".txt").insertAdjacentHTML("afterbegin", lettrine(s.title.trim()[0], 52));
       li.querySelector(".title").textContent = s.title.trim().slice(1);
     } else li.querySelector(".title").textContent = s.title;
+    if (s.src) li.querySelector(".title").insertAdjacentHTML("beforeend", ' <span class="new">nouveau</span>');
     li.querySelector(".who").textContent = s.character;
     li.querySelector(".ep").textContent = s.episode;
+    if (!s.character && !s.episode) li.querySelector(".meta").style.display = "none";
+    else if (!s.character || !s.episode) li.querySelector(".meta").innerHTML = s.character ? '<span class="who"></span>' : '<span class="ep"></span>', li.querySelector(s.character ? ".who" : ".ep").textContent = s.character || s.episode;
     li.querySelector(".fav").onclick = e => toggleFav(s, e.currentTarget);
     li.querySelector(".play").onclick = e => play(s, e.currentTarget, li);
     li.querySelector(".send").onclick = e => send(s, e.currentTarget);
