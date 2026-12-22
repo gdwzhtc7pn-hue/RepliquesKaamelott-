@@ -22,10 +22,6 @@
     font-family: "EB Garamond", Georgia, serif; color: var(--ink); min-height: 100vh;
     background-color: var(--paper);
     background-image:
-      radial-gradient(ellipse at 50% 0%, rgba(250,238,210,.35), transparent 65%),
-      radial-gradient(ellipse at 50% 120%, rgba(110,75,35,.28), transparent 60%),
-      radial-gradient(ellipse at 0% 50%, rgba(110,75,35,.16), transparent 45%),
-      radial-gradient(ellipse at 100% 50%, rgba(110,75,35,.16), transparent 45%),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
     background-attachment: fixed;
   }
@@ -78,9 +74,9 @@
   header {
     position: sticky; top: 0; z-index: 5;
     padding: calc(env(safe-area-inset-top) + 10px) 20px 6px;
-    background: var(--paper);
-    box-shadow: 0 0 0 100vmax var(--paper), 0 10px 14px -10px rgba(60,40,20,.25);
-    clip-path: inset(0 -100vmax -20px);
+    background: inherit; background-color: var(--paper);
+    box-shadow: 0 0 0 100vmax var(--paper);
+    clip-path: inset(0 -100vmax 0);
   }
   .masthead { text-align: center; padding: 6px 20px 4px; }
   h1 { margin: 0; font-family: "Uncial Antiqua", "IM Fell English", serif; font-weight: 400; font-size: 34px; letter-spacing: .05em; color: var(--ink); }
@@ -225,6 +221,26 @@
   }
   .v-send:disabled { opacity: .5; }
 
+  /* Résultats réunis */
+  #unified { padding: 0 20px 20px; }
+  #unified[hidden] { display: none !important; }
+  .u-sec { margin: 6px 0 22px; }
+  .u-head { display: flex; align-items: center; gap: 10px; padding: 10px 0 8px; border-bottom: 2px solid var(--ink); }
+  .u-ico { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--paper); }
+  .u-sons .u-ico { background: var(--ink); } .u-gifs .u-ico { background: #3d5a32; } .u-quotes .u-ico { background: var(--rubric); }
+  .u-gifs .u-head { border-color: #3d5a32; } .u-quotes .u-head { border-color: var(--rubric); }
+  .u-title { flex: 1; font-family: "Uncial Antiqua", "IM Fell English", serif; font-size: 18px; color: var(--ink); }
+  .u-gifs .u-title { color: #2f4727; } .u-quotes .u-title { color: var(--rubric); }
+  .u-count { font-family: "IM Fell English", serif; font-style: italic; font-size: 14px; color: var(--faded); }
+  .u-sec ul { list-style: none; margin: 0; padding: 0; }
+  .u-sec li { padding-left: 0; padding-right: 0; }
+  .u-gifs .u-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 12px; }
+  .u-quotes li { border-left: 3px solid rgba(122,34,20,.35); padding: 12px 0 12px 12px !important; border-bottom: 1px solid var(--rule); }
+  .u-all { display: block; width: 100%; margin-top: 10px; padding: 10px; min-height: 44px; font-family: "Uncial Antiqua", serif; font-size: 14px;
+    background: transparent; border: 1px dashed var(--ink2); color: var(--ink); border-radius: 3px; }
+  .u-gifs .u-all { border-color: #3d5a32; color: #2f4727; } .u-quotes .u-all { border-color: var(--rubric); color: var(--rubric); }
+  .u-none { font-style: italic; color: var(--faded); font-size: 15px; padding: 10px 0 0; }
+
   /* Citations */
   #quotes { list-style: none; margin: 0; padding: 0 20px 20px; }
   #quotes li { display: block; padding: 16px 0 14px; border-bottom: 1px solid var(--rule); animation: ink .5s ease both; }
@@ -262,6 +278,56 @@
   .mine { display: inline-block; vertical-align: 2px; margin-left: 4px; padding: 1px 6px 0; font-family: "IM Fell English", serif;
     font-style: italic; font-size: 11px; color: var(--paper); background: var(--green, #3d5a32); border-radius: 8px; }
   .del { font-size: 13px; color: var(--faded); background: none; border: 0; padding: 0; text-decoration: underline; font-family: inherit; font-style: italic; }
+
+  /* ===== Animations et décor ===== */
+  .fx #list li, .fx #quotes li, .fx .gif, .fx #unified li, .fx .gate-inner { animation: none; }
+  #embers { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  #gate .gate-inner { position: relative; z-index: 1; }
+  .gate-raisin { animation: candle 3.8s infinite; }
+  @keyframes candle {
+    0%, 100% { filter: drop-shadow(0 0 2px rgba(120,80,20,.9)) drop-shadow(0 0 14px rgba(150,100,30,.55)) drop-shadow(0 0 34px rgba(120,80,20,.35)); }
+    17% { filter: drop-shadow(0 0 2px rgba(120,80,20,.9)) drop-shadow(0 0 18px rgba(170,115,35,.7)) drop-shadow(0 0 40px rgba(140,90,25,.45)); }
+    23% { filter: drop-shadow(0 0 2px rgba(120,80,20,.9)) drop-shadow(0 0 11px rgba(140,95,30,.45)) drop-shadow(0 0 28px rgba(120,80,20,.3)); }
+    51% { filter: drop-shadow(0 0 2px rgba(120,80,20,.9)) drop-shadow(0 0 16px rgba(160,105,30,.62)) drop-shadow(0 0 38px rgba(130,85,25,.4)); }
+    58% { filter: drop-shadow(0 0 2px rgba(120,80,20,.9)) drop-shadow(0 0 12px rgba(145,98,30,.5)) drop-shadow(0 0 30px rgba(120,80,20,.32)); }
+    83% { filter: drop-shadow(0 0 2px rgba(120,80,20,.9)) drop-shadow(0 0 19px rgba(175,118,38,.72)) drop-shadow(0 0 42px rgba(145,95,28,.46)); }
+  }
+  .gate-btn { transform-origin: 50% 50%; }
+  .gate-btn.floaty { animation: floaty 3.4s ease-in-out infinite, glowpulse 2.8s ease-in-out infinite; }
+  @keyframes floaty { 50% { transform: translateY(-4px); } }
+  .seal { position: absolute; left: 50%; top: 44%; width: 66px; height: 66px; transform: translate(-50%,-50%); z-index: 3; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
+  .seal svg { width: 100%; height: 100%; display: block; }
+  .roll { position: fixed; left: 0; right: 0; top: 0; height: 26px; z-index: 5; pointer-events: none;
+    background: linear-gradient(#6b5536, #d8c49c 35%, #f0e2c0 50%, #b59c6f 70%, #4a3a26); box-shadow: 0 6px 12px rgba(0,0,0,.5); }
+  #list li, #unified li { position: relative; }
+  .inkbar { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; transform: scaleX(0); transform-origin: left;
+    background: linear-gradient(90deg, rgba(122,34,20,.25), var(--rubric)); border-radius: 2px; pointer-events: none; }
+  .inkbar::after { content: ""; position: absolute; right: -3px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--rubric); }
+  .btn.fav { position: relative; overflow: visible; }
+  .ring { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--rubric); pointer-events: none; }
+  .feather { position: fixed; z-index: 60; color: var(--rubric); pointer-events: none; }
+  .tabs { position: relative; }
+  .tab { position: relative; z-index: 1; transition: color .2s; }
+  .fx .tab.on { background: transparent; color: var(--paper); }
+  .tab-pill { position: absolute; top: 0; bottom: 0; z-index: 0; background: var(--ink); pointer-events: none; }
+  .fleuron { display: flex; justify-content: center; color: var(--ink2); margin: 8px 0 14px; }
+  .link.icon { width: 36px; display: inline-grid; place-items: center; padding: 0; }
+  .tools { flex-wrap: nowrap; gap: 0 10px !important; } .tools .link { white-space: nowrap; font-size: 13.5px; letter-spacing: .03em; }
+  .link.icon { width: 30px; }
+  .tab { font-size: 13.5px; padding: 8px 12px; white-space: nowrap; letter-spacing: 0; }
+  .link.icon[aria-pressed="false"] { opacity: .6; }
+  .frise { display: none; }
+  @media (min-width: 960px) {
+    .frise { display: block; position: fixed; top: 0; bottom: 0; width: 48px; z-index: 0; pointer-events: none; opacity: .9;
+      background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2248%22%20height%3D%22120%22%20viewBox%3D%220%200%2048%20120%22%3E%3Cpath%20d%3D%22M24%200c-12%2015-12%2045%200%2060s12%2045%200%2060%22%20fill%3D%22none%22%20stroke%3D%22%235a4730%22%20stroke-width%3D%221.6%22%20opacity%3D%22.55%22/%3E%3Cpath%20d%3D%22M22%2022c-9-6-15-3-17%201%206%200%2011%201%2017-1z%22%20fill%3D%22%233d5a32%22%20opacity%3D%22.55%22/%3E%3Cpath%20d%3D%22M26%2082c9-6%2015-3%2017%201-6%200-11%201-17-1z%22%20fill%3D%22%233d5a32%22%20opacity%3D%22.55%22/%3E%3Cpath%20d%3D%22M27%2044c7%202%2010%207%209%2011-4-3-7-6-9-11z%22%20fill%3D%22%234c6a40%22%20opacity%3D%22.45%22/%3E%3Cpath%20d%3D%22M21%20104c-7%202-10%207-9%2011%204-3%207-6%209-11z%22%20fill%3D%22%234c6a40%22%20opacity%3D%22.45%22/%3E%3Ccircle%20cx%3D%228%22%20cy%3D%2232%22%20r%3D%222.6%22%20fill%3D%22%237a2214%22%20opacity%3D%22.7%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2236%22%20r%3D%222%22%20fill%3D%22%237a2214%22%20opacity%3D%22.6%22/%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2292%22%20r%3D%222.6%22%20fill%3D%22%237a2214%22%20opacity%3D%22.7%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2296%22%20r%3D%222%22%20fill%3D%22%237a2214%22%20opacity%3D%22.6%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2260%22%20r%3D%222.2%22%20fill%3D%22%23b8892f%22%20opacity%3D%22.8%22/%3E%3C/svg%3E") repeat-y center top / 48px 120px; }
+    .frise-l { left: calc(50% - 320px - 90px); } .frise-r { right: calc(50% - 320px - 90px); transform: scaleX(-1); }
+  }
+  #candle { display: none; }
+  .nuit { --paper: #c4ad83; --ink2: #463523; --faded: #46361f; --rubric: #651a0e; --rule: #a88f63; }
+  .nuit #candle { display: block; position: fixed; inset: 0; z-index: 7; pointer-events: none;
+    background: radial-gradient(circle 260px at var(--cx, 50%) var(--cy, 35%), rgba(255,205,130,.12), rgba(255,205,130,0) 70%);
+    animation: flame 2.6s ease-in-out infinite; }
+  @keyframes flame { 0%, 100% { opacity: 1; } 30% { opacity: .86; } 55% { opacity: .97; } 75% { opacity: .9; } }
 
   #toast {
     position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 20;
@@ -312,7 +378,7 @@
     <div class="tools">
       <button class="link" id="randomBtn">Au hasard</button>
       <button class="link" id="favBtn">Favoris</button>
-      <button class="link" id="addBtn">+ Ajouter un son</button>
+      <button class="link" id="addBtn" aria-label="Ajouter un son">+ Ajouter</button>
     </div>
     <div class="tabs" role="tablist" aria-label="Rubriques">
       <button class="tab on" id="tabSons" role="tab" aria-selected="true">Répliques sonores</button>
@@ -325,7 +391,9 @@
   <ul id="list"></ul>
   <div id="gifgrid" hidden></div>
   <ul id="quotes" hidden></ul>
+  <div id="unified" hidden></div>
   <button class="more" id="gifMore" hidden>Voir d'autres GIFs</button>
+  <div class="fleuron" aria-hidden="true"><svg viewBox="0 0 120 20" width="120" height="20"><path d="M2 10h40M78 10h40" stroke="currentColor" stroke-width=".8" opacity=".5"/><path d="M60 3c-5 0-8 4-8 7s3 7 8 7 8-4 8-7-3-7-8-7zm0 3c2.4 0 4 1.8 4 4s-1.6 4-4 4-4-1.8-4-4 1.6-4 4-4z" fill="currentColor" opacity=".8"/><path d="M52 10c-4-5-9-6-12-3 3 0 6 1 8 3-2 2-5 3-8 3 3 3 8 2 12-3zM68 10c4-5 9-6 12-3-3 0-6 1-8 3 2 2 5 3 8 3-3 3-8 2-12-3z" fill="#7a2214" opacity=".75"/></svg></div>
   <p class="colophon">Sons issus des projets libres Kaamelott Soundboard, KaamelottBot et API Kaamelott, et de Myinstants.<br>GIFs issus du projet libre Kaamelott Gifboard.</p>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -372,6 +440,7 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/motion@15.0.3/dist/motion.js"></script>
 <script>
 const BASE = "https://raw.githubusercontent.com/2ec0b4/kaamelott-soundboard/master/sounds/";
 const GIF_BASE = "https://raw.githubusercontent.com/kaamelott-gifboard/kaamelott-gifboard/main/";
@@ -387,6 +456,225 @@ let sounds = [], favs = new Set(), onlyFavs = false, charFilter = "";
 let player = null, playingKey = null;
 const blobs = new Map();
 const $ = id => document.getElementById(id);
+/* Nom anonyme pour les fichiers partagés : un code aléatoire, nouveau à chaque envoi,
+   pour que le destinataire ne devine pas la réplique (lettres, chiffres, - et _ seulement,
+   les autres signes cassent les noms de fichiers sur certains téléphones) */
+/* ===================== Animations, bruitages et décor (Motion) ===================== */
+const MO = window.Motion || null;
+const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function A(el, kf, o = {}) {
+  if (!el || (el.length === 0)) return Promise.resolve();
+  const list = el instanceof Element ? [el] : [...el];
+  if (RM) { // mouvement réduit : on saute directement à l'état final
+    list.forEach(e => Object.entries(kf).forEach(([k, v]) => { e.style[k] = Array.isArray(v) ? v[v.length - 1] : v; }));
+    return Promise.resolve();
+  }
+  if (MO) { try { return Promise.resolve(MO.animate(list, kf, o)).catch(() => {}); } catch (e) {} }
+  return Promise.all(list.map((e, i) => {
+    const d = typeof o.delay === "function" ? o.delay(i, list.length) : (o.delay || 0);
+    const ease = Array.isArray(o.ease) ? `cubic-bezier(${o.ease.join(",")})` : (o.type === "spring" ? "cubic-bezier(.34,1.56,.64,1)" : "ease-out");
+    try { return e.animate(kf, { duration: (o.duration || .3) * 1000, delay: d * 1000, easing: ease, fill: "both" }).finished.catch(() => {}); } catch (x) { return Promise.resolve(); }
+  }));
+}
+const STAG = s => (MO && MO.stagger) ? MO.stagger(s) : (i => i * s);
+const OUT = [.22, 1, .36, 1];
+
+/* ---------- Bruitages (synthétisés par le navigateur) ---------- */
+let sfxOn = true; try { sfxOn = localStorage.getItem("sfx") !== "0"; } catch (e) {}
+let actx = null;
+function ac() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (actx && actx.state === "suspended") actx.resume(); return actx; }
+function noise(c, dur) { const b = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; return s; }
+function sfx(kind) {
+  if (!sfxOn) return; const c = ac(); if (!c) return;
+  const t = c.currentTime + .01, out = c.createGain(); out.gain.value = .22; out.connect(c.destination);
+  if (kind === "page") { // froissement de parchemin : quelques grains de bruit filtré
+    for (let k = 0; k < 5; k++) {
+      const n = noise(c, .09), f = c.createBiquadFilter(), g = c.createGain(), at = t + k * .045 + Math.random() * .02;
+      f.type = "bandpass"; f.frequency.value = 2200 + Math.random() * 3000; f.Q.value = .8;
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.5 + Math.random() * .4, at + .01); g.gain.exponentialRampToValueAtTime(.001, at + .08);
+      n.connect(f); f.connect(g); g.connect(out); n.start(at); n.stop(at + .1);
+    }
+  } else if (kind === "quill") { // plume qui gratte : trois traits rapides
+    for (let k = 0; k < 3; k++) {
+      const n = noise(c, .1), f = c.createBiquadFilter(), g = c.createGain(), at = t + k * .07;
+      f.type = "bandpass"; f.frequency.setValueAtTime(5200, at); f.frequency.linearRampToValueAtTime(7600, at + .07); f.Q.value = 3;
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.7, at + .015); g.gain.exponentialRampToValueAtTime(.001, at + .075);
+      n.connect(f); f.connect(g); g.connect(out); n.start(at); n.stop(at + .1);
+    }
+  } else if (kind === "seal") { // sceau de cire : un « toc » sourd
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(65, t + .14);
+    g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .18);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + .2);
+    const n = noise(c, .03), f = c.createBiquadFilter(), g2 = c.createGain();
+    f.type = "lowpass"; f.frequency.value = 1400; g2.gain.setValueAtTime(.6, t); g2.gain.exponentialRampToValueAtTime(.001, t + .03);
+    n.connect(f); f.connect(g2); g2.connect(out); n.start(t); n.stop(t + .04);
+  }
+}
+
+/* ---------- Page d'accueil ---------- */
+let embersRun = false;
+function embers() {
+  const gate = $("gate"); if (!gate || RM) return;
+  const cv = document.createElement("canvas"); cv.id = "embers"; cv.setAttribute("aria-hidden", "true"); gate.prepend(cv);
+  const g = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
+  const size = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
+  size(); addEventListener("resize", size);
+  const spr = document.createElement("canvas"); spr.width = spr.height = 32;
+  const sg = spr.getContext("2d"), rg = sg.createRadialGradient(16, 16, 0, 16, 16, 16);
+  rg.addColorStop(0, "rgba(255,236,180,1)"); rg.addColorStop(.25, "rgba(255,180,80,.85)"); rg.addColorStop(1, "rgba(255,120,30,0)");
+  sg.fillStyle = rg; sg.fillRect(0, 0, 32, 32);
+  const P = []; const spawn = (y) => ({ x: Math.random() * cv.width, y: y ?? cv.height + Math.random() * 40, v: (.25 + Math.random() * .55) * dpr, s: (3 + Math.random() * 7) * dpr, ph: Math.random() * 6.28, life: 0, max: 360 + Math.random() * 380 });
+  for (let i = 0; i < 34; i++) P.push(spawn(Math.random() * cv.height));
+  embersRun = true;
+  (function tick() {
+    if (!embersRun) return;
+    g.clearRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = "lighter";
+    P.forEach((p, i) => {
+      p.life++; p.y -= p.v; p.x += Math.sin(p.ph + p.life / 40) * .35 * dpr;
+      const a = Math.min(1, p.life / 60) * Math.max(0, 1 - p.life / p.max) * (.55 + .45 * Math.sin(p.life / 7 + p.ph));
+      if (p.y < -20 || p.life > p.max) P[i] = spawn();
+      g.globalAlpha = Math.max(0, a); g.drawImage(spr, p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
+    });
+    requestAnimationFrame(tick);
+  })();
+}
+function gateIntro() {
+  const img = document.querySelector(".gate-raisin"), btn = $("enter"), orn = document.querySelector(".gate-orn");
+  if (!img || !btn) return;
+  embers();
+  img.style.clipPath = "inset(-60px 100% -60px -60px)"; btn.style.transform = "scaleX(0)"; btn.style.opacity = "0"; if (orn) orn.style.opacity = "0";
+  A(orn, { opacity: [0, .8] }, { duration: .8, delay: .1 });
+  A(img, { clipPath: ["inset(-60px 100% -60px -60px)", "inset(-60px -60px -60px -60px)"], opacity: [.2, 1] }, { duration: 1.9, delay: .25, ease: [.45, 0, .2, 1] })
+    .then(() => { img.style.clipPath = "none"; if (img.getAnimations) img.getAnimations().forEach(a => { if (a.effect && a.effect.getKeyframes().some(k => k.clipPath)) a.cancel(); }); })
+    .then(() => A(btn, { transform: ["scaleX(0)", "scaleX(1)"], opacity: [0, 1] }, { type: "spring", bounce: .35, duration: .8 }))
+    .then(() => btn.classList.add("floaty"));
+}
+function gateOpen() {
+  const gate = $("gate"), btn = $("enter");
+  btn.classList.remove("floaty");
+  const seal = document.createElement("span"); seal.className = "seal"; seal.setAttribute("aria-hidden", "true");
+  seal.innerHTML = `<svg viewBox="0 0 100 100"><defs><radialGradient id="wx" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#c8432f"/><stop offset=".6" stop-color="#8e2316"/><stop offset="1" stop-color="#5c120a"/></radialGradient></defs>
+    <path d="M50 4c8 0 11 6 18 7s13 1 16 8-1 12 2 18 9 10 7 18-9 9-11 16-1 13-8 17-13-1-20 2-11 8-19 5-8-9-15-12-14-2-17-9 2-12-1-18-9-10-6-18 10-9 13-15 3-13 10-16 12 2 19-2z" fill="url(#wx)"/>
+    <circle cx="50" cy="50" r="29" fill="none" stroke="#5c120a" stroke-width="2.5" opacity=".7"/><circle cx="50" cy="50" r="24" fill="none" stroke="#e07a5f" stroke-width="1" opacity=".35"/>
+    <text x="50" y="64" text-anchor="middle" font-family="Uncial Antiqua, serif" font-size="40" fill="#5c120a" opacity=".85">R</text>
+    <text x="49" y="62.5" text-anchor="middle" font-family="Uncial Antiqua, serif" font-size="40" fill="#e9876e" opacity=".35">R</text></svg>`;
+  btn.appendChild(seal);
+  sfx("seal");
+  return A(seal, { transform: ["translate(-50%,-50%) scale(2.4) rotate(-30deg)", "translate(-50%,-50%) scale(1) rotate(0deg)"], opacity: [0, 1] }, { type: "spring", bounce: .3, duration: .5 })
+    .then(() => A(btn, { transform: ["translateX(0)", "translateX(-3px)", "translateX(2px)", "translateX(0)"] }, { duration: .22 }))
+    .then(() => new Promise(r => setTimeout(r, 260)))
+    .then(() => {
+      const roll = document.createElement("div"); roll.className = "roll"; roll.setAttribute("aria-hidden", "true"); gate.appendChild(roll);
+      const d = RM ? .01 : 1.15;
+      return Promise.all([
+        A(gate, { clipPath: ["inset(0 0 0 0)", "inset(100% 0 0 0)"] }, { duration: d, ease: [.7, 0, .3, 1] }),
+        A(roll, { transform: ["translateY(-13px)", `translateY(${innerHeight}px)`] }, { duration: d, ease: [.7, 0, .3, 1] })
+      ]);
+    })
+    .then(() => { embersRun = false; gate.classList.add("open"); gate.style.display = "none"; });
+}
+
+/* ---------- Dans le site ---------- */
+function cascade(items, step) {
+  const arr = [...items].slice(0, 14); if (!arr.length) return;
+  A(arr, { opacity: [0, 1], transform: ["translateY(8px)", "translateY(0)"] }, { duration: .28, delay: STAG(step || .025), ease: OUT });
+}
+const shineIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; shineIO.unobserve(e.target);
+  A(e.target, { filter: ["brightness(1) drop-shadow(0 1px 0 rgba(80,50,20,.25))", "brightness(1.45) drop-shadow(0 0 7px rgba(255,205,110,.85))", "brightness(1) drop-shadow(0 1px 0 rgba(80,50,20,.25))"] }, { duration: 1.2, ease: [.4, 0, .2, 1] });
+}), { threshold: .6 }) : null;
+function shine(root) { if (!shineIO) return; (root || document).querySelectorAll(".lettrine:not(.big):not([data-shone])").forEach(l => { l.dataset.shone = 1; shineIO.observe(l); }); }
+function inkStart(li, audio) {
+  inkStop(li);
+  const bar = document.createElement("span"); bar.className = "inkbar"; bar.setAttribute("aria-hidden", "true"); li.appendChild(bar);
+  const go = () => {
+    const dur = isFinite(audio.duration) && audio.duration > 0 ? Math.max(.3, audio.duration - (audio.currentTime || 0)) : 3;
+    bar.style.transition = RM ? "none" : `transform ${dur}s linear`; requestAnimationFrame(() => bar.style.transform = "scaleX(1)");
+  };
+  if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
+}
+function inkStop(li) { (li ? [li] : document.querySelectorAll("li")).forEach(x => x.querySelectorAll(".inkbar").forEach(b => b.remove())); }
+function sealFav(btn, on) {
+  const svg = btn.querySelector("svg");
+  if (on) {
+    sfx("seal");
+    A(svg, { transform: ["scale(2) rotate(-28deg)", "scale(1) rotate(0deg)"] }, { type: "spring", bounce: .5, duration: .55 });
+    const ring = document.createElement("span"); ring.className = "ring"; ring.setAttribute("aria-hidden", "true"); btn.appendChild(ring);
+    A(ring, { transform: ["translate(-50%,-50%) scale(.3)", "translate(-50%,-50%) scale(1.5)"], opacity: [.7, 0] }, { duration: .5, ease: OUT }).then(() => ring.remove());
+  } else A(svg, { transform: ["scale(.7)", "scale(1)"] }, { duration: .25, ease: OUT });
+}
+function feather(btn) {
+  sfx("quill");
+  if (RM || !btn) return;
+  const r = btn.getBoundingClientRect(), f = document.createElement("span"); f.className = "feather"; f.setAttribute("aria-hidden", "true");
+  f.style.left = (r.left + r.width / 2 - 14) + "px"; f.style.top = (r.top + r.height / 2 - 14) + "px";
+  f.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 3.8c-5.5.4-10.6 3.9-12.9 9.4l-1.6 4 4-1.6c5.5-2.3 9-7.4 10.5-11.8z" fill="rgba(122,34,20,.15)"/><path d="M4 20l6.5-6.5M9 11h4M7.6 14.4h3.6"/></svg>';
+  document.body.appendChild(f);
+  A(f, { transform: ["translate(0,0) rotate(0deg) scale(1)", "translate(70px,-150px) rotate(40deg) scale(.8)"], opacity: [1, 1, 0] }, { duration: 1, ease: OUT }).then(() => f.remove());
+}
+function drop(card, overlay) {
+  if (overlay) A(overlay, { opacity: [0, 1] }, { duration: .2 });
+  A(card, { transform: ["translateY(-70px) rotate(-4deg)", "translateY(0) rotate(0deg)"], opacity: [0, 1] }, { type: "spring", bounce: .3, duration: .6 });
+}
+function pill(animate) {
+  const tabs = document.querySelector(".tabs"); if (!tabs) return;
+  let p = tabs.querySelector(".tab-pill"); if (!p) { p = document.createElement("span"); p.className = "tab-pill"; p.setAttribute("aria-hidden", "true"); tabs.prepend(p); }
+  const on = tabs.querySelector(".tab.on");
+  if (!on) { A(p, { opacity: [getComputedStyle(p).opacity, 0] }, { duration: .15 }); return; }
+  const to = { left: on.offsetLeft + "px", width: on.offsetWidth + "px", borderRadius: getComputedStyle(on).borderRadius, opacity: 1 };
+  if (!animate || !p.style.width) Object.assign(p.style, to);
+  else A(p, { left: [p.style.left, to.left], width: [p.style.width, to.width], borderRadius: [p.style.borderRadius || to.borderRadius, to.borderRadius], opacity: [getComputedStyle(p).opacity, 1] }, { type: "spring", bounce: .2, duration: .45 });
+}
+function fleuron() {
+  const d = document.createElement("div"); d.className = "fleuron"; d.setAttribute("aria-hidden", "true");
+  d.innerHTML = '<svg viewBox="0 0 120 20" width="120" height="20"><path d="M2 10h40M78 10h40" stroke="currentColor" stroke-width=".8" opacity=".5"/><path d="M60 3c-5 0-8 4-8 7s3 7 8 7 8-4 8-7-3-7-8-7zm0 3c2.4 0 4 1.8 4 4s-1.6 4-4 4-4-1.8-4-4 1.6-4 4-4z" fill="currentColor" opacity=".8"/><path d="M52 10c-4-5-9-6-12-3 3 0 6 1 8 3-2 2-5 3-8 3 3 3 8 2 12-3zM68 10c4-5 9-6 12-3-3 0-6 1-8 3 2 2 5 3 8 3-3 3-8 2-12-3z" fill="#7a2214" opacity=".75"/></svg>';
+  return d;
+}
+
+/* ---------- Mode chandelle ---------- */
+function nightAuto() { const h = new Date().getHours(); return h >= 21 || h < 6; }
+let nightPref = "auto"; try { nightPref = localStorage.getItem("nuit") || "auto"; } catch (e) {}
+function applyNight() {
+  const on = nightPref === "on" || (nightPref === "auto" && nightAuto());
+  document.body.classList.toggle("nuit", on);
+  const b = $("nightBtn"); if (b) { b.setAttribute("aria-pressed", on); b.title = on ? "Chandelle allumée" : "Chandelle éteinte"; }
+}
+function candleFollow() {
+  let raf = 0, x = innerWidth / 2, y = innerHeight * .35;
+  const set = () => { raf = 0; document.documentElement.style.setProperty("--cx", x + "px"); document.documentElement.style.setProperty("--cy", y + "px"); };
+  const mv = e => { const p = e.touches ? e.touches[0] : e; if (!p) return; x = p.clientX; y = p.clientY; if (!raf) raf = requestAnimationFrame(set); };
+  addEventListener("pointermove", mv, { passive: true }); addEventListener("touchmove", mv, { passive: true }); set();
+}
+
+/* ---------- Boutons bruitages et chandelle ---------- */
+const ICON_SFX = on => on ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>'
+  : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+const ICON_CANDLE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c1.8 2 2.4 3.4 2.4 4.6a2.4 2.4 0 0 1-4.8 0c0-1.2.6-2.6 2.4-4.6z" fill="currentColor" opacity=".35"/><rect x="9" y="11" width="6" height="10" rx="1"/><path d="M12 9.5V11M7 21h10"/></svg>';
+function fxInit() {
+  document.body.classList.add("fx");
+  const tools = document.querySelector(".tools");
+  if (tools && !$("sfxBtn")) {
+    const s = document.createElement("button"); s.className = "link icon"; s.id = "sfxBtn"; s.setAttribute("aria-label", "Bruitages"); s.setAttribute("aria-pressed", sfxOn); s.innerHTML = ICON_SFX(sfxOn);
+    s.onclick = () => { sfxOn = !sfxOn; try { localStorage.setItem("sfx", sfxOn ? "1" : "0"); } catch (e) {} s.innerHTML = ICON_SFX(sfxOn); s.setAttribute("aria-pressed", sfxOn); toast(sfxOn ? "Bruitages activés" : "Bruitages coupés"); if (sfxOn) sfx("seal"); };
+    const n = document.createElement("button"); n.className = "link icon"; n.id = "nightBtn"; n.setAttribute("aria-label", "Mode chandelle"); n.innerHTML = ICON_CANDLE;
+    n.onclick = () => { const on = document.body.classList.contains("nuit"); nightPref = on ? "off" : "on"; try { localStorage.setItem("nuit", nightPref); } catch (e) {} applyNight(); toast(on ? "Chandelle éteinte" : "Chandelle allumée"); };
+    tools.append(s, n);
+  }
+  const c = document.createElement("div"); c.id = "candle"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c);
+  ["l", "r"].forEach(k => { const f = document.createElement("div"); f.className = "frise frise-" + k; f.setAttribute("aria-hidden", "true"); document.body.appendChild(f); });
+  applyNight(); candleFollow(); gateIntro();
+  requestAnimationFrame(() => pill(false));
+  addEventListener("resize", () => pill(false));
+}
+const FX = { A, sfx, cascade, shine, inkStart, inkStop, sealFav, feather, drop, pill, fleuron, gateOpen };
+
+const anonName = () => {
+  const A = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789-_";
+  const len = 7, r = new Uint32Array(len); crypto.getRandomValues(r);
+  let c = ""; for (let i = 0; i < len; i++) c += A[r[i] % A.length];
+  return c.replace(/^[-_]/, "x").replace(/[-_]$/, "7");
+};
 /* Retour haptique : vibration sur Android, petit « clic » du sélecteur natif sur iPhone (iOS 18 et plus) */
 function haptic(kind) {
   try {
@@ -415,9 +703,9 @@ function pickGate() {
 function openGate(withSound) {
   if (opened) return; opened = true;
   if (withSound && gateSound) {
-    try { const a = new Audio(urlOf(gateSound)); a.play().catch(() => {}); } catch (e) {}
+    try { const a = new Audio(urlOf(gateSound)); setTimeout(() => a.play().catch(() => {}), 420); } catch (e) {}
   }
-  setTimeout(() => $("gate").classList.add("open"), withSound ? 350 : 0);
+  FX.gateOpen();
 }
 $("enter").addEventListener("click", () => openGate(true));
 
@@ -526,7 +814,10 @@ function render() {
     ul.innerHTML = `<li class="empty">${onlyFavs && !favs.size ? "Aucun favori pour l'heure. Touchez ☆ à côté d'une réplique." : "Rien de tel dans les archives."}</li>`;
     return;
   }
-  res.slice(0, 250).forEach((s, i) => {
+  res.slice(0, 250).forEach((s, i) => ul.appendChild(soundLi(s, i)));
+  FX.cascade(ul.children); FX.shine(ul);
+}
+function soundLi(s, i, noIllum) {
     const li = document.createElement("li");
     li.style.animationDelay = Math.min(i, 12) * 30 + "ms";
     if (playingKey === s.file) li.classList.add("playing");
@@ -534,7 +825,7 @@ function render() {
       <div class="txt"><div class="title"></div><div class="meta"><span class="who"></span> · <span class="ep"></span></div></div>
       <button class="btn play" aria-label="Écouter">${playingKey === s.file ? BARS : ICON_PLAY}</button>
       <button class="btn send" aria-label="Envoyer">${ICON_SEND}</button>`;
-    if (i % 7 === 0 && /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ]/.test(s.title.trim())) {
+    if (!noIllum && i % 7 === 0 && /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ]/.test(s.title.trim())) {
       li.classList.add("illum");
       li.querySelector(".txt").insertAdjacentHTML("afterbegin", lettrine(s.title.trim()[0], 52));
       li.querySelector(".title").innerHTML = '<span class="sr"></span><span aria-hidden="true"></span>';
@@ -554,13 +845,12 @@ function render() {
     li.querySelector(".fav").onclick = e => toggleFav(s, e.currentTarget);
     li.querySelector(".play").onclick = e => play(s, e.currentTarget, li);
     li.querySelector(".send").onclick = e => send(s, e.currentTarget);
-    ul.appendChild(li);
-  });
+    return li;
 }
 
 function toggleFav(s, btn) {
   if (favs.has(s.file)) { favs.delete(s.file); btn.classList.remove("on"); btn.innerHTML = STAR(false); btn.setAttribute("aria-pressed", "false"); }
-  else { favs.add(s.file); btn.classList.add("on"); btn.innerHTML = STAR(true); btn.setAttribute("aria-pressed", "true"); toast("Gardée dans vos favoris"); }
+  else { favs.add(s.file); btn.classList.add("on"); btn.innerHTML = STAR(true); btn.setAttribute("aria-pressed", "true"); toast("Gardée dans vos favoris"); FX.sealFav(btn, true); }
   saveFavs(); if (onlyFavs) render();
 }
 
@@ -569,10 +859,10 @@ function loadGifs() {
   if (gifs) return Promise.resolve();
   $("status").textContent = "On décroche les tapisseries…";
   return fetch(GIF_BASE + "gifs.json").then(r => r.json()).then(data => {
-    gifs = data.map(g => {
+    gifs = data.map((g, gi) => {
       const ep = g.episode ? g.episode.replace(/^S0?(\d+)E(\d+)$/, (m, a, b) => `Livre ${["", "I", "II", "III", "IV", "V", "VI"][+a] || a}, épisode ${+b}`) : "";
       const n = norm(`${g.quote} ${g.characters.join(" ")} ${ep}`);
-      return { ...g, ep, _n: n, _w: n.split(" ") };
+      return { ...g, ep, num: gi + 1, _n: n, _w: n.split(" ") };
     });
   });
 }
@@ -587,7 +877,13 @@ function renderGifs(append) {
     $("status").textContent = gifRes.length ? `${gifRes.length} GIF${gifRes.length > 1 ? "s" : ""}` : "";
     if (!gifRes.length) grid.innerHTML = `<div class="empty" style="grid-column:1/-1">${onlyFavs && !gfavs.size ? "Aucun GIF favori pour l'heure." : "Rien de tel dans les tapisseries."}</div>`;
   }
-  gifRes.slice(gifShown, gifShown + 30).forEach((g, i) => {
+  const first = grid.children.length;
+  gifRes.slice(gifShown, gifShown + 30).forEach((g, i) => grid.appendChild(gifCard(g, i)));
+  FX.cascade([...grid.children].slice(first), .03);
+  gifShown += 30;
+  $("gifMore").hidden = gifShown >= gifRes.length;
+}
+function gifCard(g, i) {
     const b = document.createElement("button");
     b.className = "gif"; b.style.animationDelay = Math.min(i, 10) * 30 + "ms";
     b.innerHTML = `<div class="frame"><img loading="lazy" alt=""></div><div class="cap"></div><div class="who"></div>`;
@@ -596,10 +892,7 @@ function renderGifs(append) {
     b.querySelector(".cap").textContent = g.quote;
     b.querySelector(".who").textContent = (g.characters_speaking.length ? g.characters_speaking : g.characters).join(", ");
     b.onclick = () => openViewer(g);
-    grid.appendChild(b);
-  });
-  gifShown += 30;
-  $("gifMore").hidden = gifShown >= gifRes.length;
+    return b;
 }
 function openViewer(g) {
   current = g;
@@ -607,7 +900,7 @@ function openViewer(g) {
   $("vQuote").textContent = g.quote;
   $("vMeta").textContent = [g.characters.join(", "), g.ep].filter(Boolean).join(" · ");
   $("vFav").innerHTML = STAR(gfavs.has(g.slug)) + " Favori";
-  lastFocus = document.activeElement; $("viewer").hidden = false; setTimeout(() => $("vSend").focus(), 50);
+  lastFocus = document.activeElement; $("viewer").hidden = false; FX.drop(document.querySelector("#viewer .v-card"), $("viewer")); setTimeout(() => $("vSend").focus(), 50);
 }
 $("vClose").onclick = () => { $("viewer").hidden = true; if (lastFocus) lastFocus.focus(); };
 $("viewer").onclick = e => { if (e.target.id === "viewer") $("viewer").hidden = true; };
@@ -619,13 +912,14 @@ $("vFav").onclick = () => {
 $("vSend").onclick = async () => {
   const g = current; if (!g) return;
   const url = GIF_BASE + "public/gifs/" + encodeURIComponent(g.filename);
+  FX.feather($("vSend"));
   $("vSend").disabled = true;
   try {
     let blob = blobs.get(url);
     if (!blob) { blob = await (await fetch(url)).blob(); blobs.set(url, blob); }
-    const file = new File([blob], g.slug + ".gif", { type: "image/gif" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
-    else if (navigator.share) await navigator.share({ title: g.quote, url });
+    const file = new File([blob], anonName(g.num, "G") + ".gif", { type: "image/gif" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); toast("Le messager est parti"); }
+    else if (navigator.share) await navigator.share({ title: anonName(g.num, "G"), url });
     else location.href = url;
   } catch (e) {
     if (e.name !== "AbortError") toast("Le messager s'est égaré, réessayez");
@@ -658,7 +952,14 @@ function renderQuotes(append) {
     $("status").textContent = quotesRes.length ? `${quotesRes.length} citation${quotesRes.length > 1 ? "s" : ""}` : "";
     if (!quotesRes.length) ul.innerHTML = `<li class="empty">Rien de tel dans les grimoires.</li>`;
   }
-  quotesRes.slice(quotesShown, quotesShown + 60).forEach((x, i) => {
+  const firstQ = ul.children.length;
+  quotesRes.slice(quotesShown, quotesShown + 60).forEach((x, i) => ul.appendChild(quoteLi(x, i)));
+  FX.cascade([...ul.children].slice(firstQ));
+  quotesShown += 60;
+  $("gifMore").textContent = "Voir d'autres citations";
+  $("gifMore").hidden = quotesShown >= quotesRes.length;
+}
+function quoteLi(x, i) {
     const li = document.createElement("li"); li.style.animationDelay = Math.min(i, 10) * 30 + "ms";
     li.innerHTML = `<div class="q-text"></div><div class="q-meta"><span class="who"></span>${x.ep ? ' · <span class="ep"></span>' : ""}</div>
       <div class="q-act"><button class="link cp">Copier</button><button class="link sh">Envoyer</button></div>`;
@@ -673,11 +974,7 @@ function renderQuotes(append) {
       try { if (navigator.share) await navigator.share({ text: full }); else { await navigator.clipboard.writeText(full); toast("Citation copiée"); } }
       catch (e) { if (e.name !== "AbortError") toast("Le messager s'est égaré"); }
     };
-    ul.appendChild(li);
-  });
-  quotesShown += 60;
-  $("gifMore").textContent = "Voir d'autres citations";
-  $("gifMore").hidden = quotesShown >= quotesRes.length;
+    return li;
 }
 
 /* ---------- Mes sons (enregistrés sur l'appareil) ---------- */
@@ -698,6 +995,7 @@ function mineToSound(o) {
 async function loadMine() {
   try { mine = (await dbAll()).sort((a, b) => b.id - a.id).map(mineToSound); } catch (e) { mine = []; }
   sounds = sounds.filter(s => !s.own).concat(mine);
+  sounds.forEach((x, i) => x.num = i + 1);
 }
 async function deleteMine(s) {
   if (!window.confirmDel || window.confirmDel !== s.id) { window.confirmDel = s.id; toast("Touchez encore « supprimer » pour confirmer"); setTimeout(() => window.confirmDel = null, 3000); return; }
@@ -708,7 +1006,7 @@ async function deleteMine(s) {
 let recStream = null, recMR = null, recChunks = [], recBuf = null, recT0 = 0, recTick = null, recSrc = null, recCtx = null;
 const fmt = t => t.toFixed(1).replace(".", ",") + " s";
 let lastFocus = null;
-function openRec() { lastFocus = document.activeElement; $("rec").hidden = false; resetRec(); setTimeout(() => $("recStart").focus(), 50); }
+function openRec() { lastFocus = document.activeElement; $("rec").hidden = false; FX.drop(document.querySelector("#rec .v-card"), $("rec")); resetRec(); setTimeout(() => $("recStart").focus(), 50); }
 function resetRec() {
   $("recStep1").hidden = false; $("recStep2").hidden = true; $("recTimer").hidden = true;
   $("recStart").classList.remove("on"); $("recStart").innerHTML = '<span class="dot"></span>Démarrer l\'enregistrement';
@@ -817,28 +1115,89 @@ $("recSave").onclick = async () => {
   try {
     await dbPut({ id: Date.now(), title, who: $("recWho").value.trim(), blob: toWav(recBuf, a, b) });
     await loadMine(); closeRec(); if (mode !== "sons") setMode("sons");
-    $("q").value = title; buildChips(); render(); toast("Ajouté à vos sons");
+    tabOnly = true; leaveUnified(); setMode("sons", true); $("q").value = title; buildChips(); render(); toast("Ajouté à vos sons");
   } catch (e) { toast("Impossible d'enregistrer sur cet appareil"); }
 };
 
-function refresh() { mode === "gifs" ? renderGifs() : mode === "quotes" ? renderQuotes() : render(); }
-function setMode(m) {
-  mode = m; charFilter = ""; onlyFavs = false; $("favBtn").classList.remove("on");
+/* ---------- Recherche réunie : sons, GIFs et citations au même endroit ---------- */
+let tabOnly = false; // l'utilisateur a choisi de voir une seule rubrique pour cette recherche
+const ICO = {
+  sons: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>',
+  gifs: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>',
+  quotes: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 7h4v4H8.6c0 1.6.9 2.6 2.4 3v2.2C8 15.8 6 14 6 10.6V8a1 1 0 0 1 1-1zm8 0h4v4h-2.4c0 1.6.9 2.6 2.4 3v2.2c-3-.4-5-2.2-5-5.6V8a1 1 0 0 1 1-1z"/></svg>'
+};
+function rank(list, q, extra) { return list.filter(extra || (() => true)).map(x => [score(x, q), x]).filter(r => r[0] > 0).sort((a, b) => b[0] - a[0]).map(r => r[1]); }
+function unifiedOn() { return norm($("q").value) && !tabOnly; }
+function section(kind, title, total, shown) {
+  const sec = document.createElement("section"); sec.className = "u-sec u-" + kind;
+  sec.innerHTML = `<div class="u-head"><span class="u-ico" aria-hidden="true">${ICO[kind]}</span><h2 class="u-title">${title}</h2><span class="u-count">${total ? total + (total > 1 ? " résultats" : " résultat") : "aucun"}</span></div>`;
+  if (total > shown) {
+    const b = document.createElement("button"); b.className = "u-all";
+    b.textContent = kind === "sons" ? `Voir les ${total} répliques sonores` : kind === "gifs" ? `Voir les ${total} GIFs` : `Voir les ${total} citations`;
+    b.onclick = () => { tabOnly = true; setMode(kind === "quotes" ? "quotes" : kind); window.scrollTo({ top: $("status").offsetTop - 220, behavior: "smooth" }); };
+    sec._more = b;
+  }
+  return sec;
+}
+async function renderUnified() {
+  const q = norm($("q").value);
+  $("list").hidden = $("gifgrid").hidden = $("quotes").hidden = true; $("gifMore").hidden = true; $("unified").hidden = false;
+  $("chips").style.display = "none"; $("favBtn").hidden = true;
+  [["tabSons"], ["tabGifs"], ["tabQuotes"]].forEach(([id]) => { $(id).classList.remove("on"); $(id).setAttribute("aria-selected", "false"); });
+  const box = $("unified");
+  if (!gifs || !quotes) { $("status").textContent = "On fouille tout le château…"; try { await Promise.all([loadGifs(), loadQuotes()]); } catch (e) {} }
+  if (norm($("q").value) !== q || !unifiedOn()) return;
+  const rs = rank(sounds, q), rg = gifs ? rank(gifs, q) : [], rq = quotes ? rank(quotes, q) : [];
+  const total = rs.length + rg.length + rq.length;
+  $("status").textContent = total ? `${total} résultat${total > 1 ? "s" : ""} dans tout le château` : "";
+  box.innerHTML = "";
+  if (!total) { box.innerHTML = '<div class="empty">Rien de tel, ni dans les archives, ni dans les tapisseries, ni dans les grimoires.</div>'; return; }
+  // Sons
+  const s1 = section("sons", "Répliques sonores", rs.length, 5), ul1 = document.createElement("ul");
+  rs.slice(0, 5).forEach((x, i) => ul1.appendChild(soundLi(x, i, true)));
+  s1.appendChild(rs.length ? ul1 : Object.assign(document.createElement("div"), { className: "u-none", textContent: "Aucun son pour cette recherche." }));
+  if (s1._more) s1.appendChild(s1._more);
+  // GIFs
+  const s2 = section("gifs", "GIFs", rg.length, 4), grid = document.createElement("div"); grid.className = "u-grid";
+  rg.slice(0, 4).forEach((x, i) => grid.appendChild(gifCard(x, i)));
+  s2.appendChild(rg.length ? grid : Object.assign(document.createElement("div"), { className: "u-none", textContent: gifs ? "Aucun GIF pour cette recherche." : "Les GIFs n'ont pu être chargés." }));
+  if (s2._more) s2.appendChild(s2._more);
+  // Citations
+  const s3 = section("quotes", "Citations", rq.length, 4), ul3 = document.createElement("ul");
+  rq.slice(0, 4).forEach((x, i) => ul3.appendChild(quoteLi(x, i)));
+  s3.appendChild(rq.length ? ul3 : Object.assign(document.createElement("div"), { className: "u-none", textContent: quotes ? "Aucune citation pour cette recherche." : "Les citations n'ont pu être chargées." }));
+  if (s3._more) s3.appendChild(s3._more);
+  // Les sections avec des résultats passent en premier, l'ordre reste fixe sinon
+  [s1, s2, s3].sort((a, b) => (b.querySelector(".u-none") ? 0 : 1) - (a.querySelector(".u-none") ? 0 : 1)).forEach((x, i) => { if (i) box.appendChild(FX.fleuron()); box.appendChild(x); });
+  FX.cascade(box.querySelectorAll(".u-sec"), .07); FX.pill(true);
+}
+function leaveUnified() { $("unified").hidden = true; $("chips").style.display = ""; }
+
+function refresh() {
+  if (!norm($("q").value)) tabOnly = false;
+  if (unifiedOn()) { stopPlayer(); renderUnified(); return; }
+  leaveUnified(); setMode(mode, true);
+}
+function setMode(m, keep) {
+  leaveUnified();
+  mode = m; if (!keep) { charFilter = ""; onlyFavs = false; $("favBtn").classList.remove("on"); }
   [["tabSons", "sons"], ["tabGifs", "gifs"], ["tabQuotes", "quotes"]].forEach(([id, k]) => { $(id).classList.toggle("on", m === k); $(id).setAttribute("aria-selected", m === k); });
+  FX.pill(true);
   $("list").hidden = m !== "sons"; $("gifgrid").hidden = m !== "gifs"; $("quotes").hidden = m !== "quotes"; $("gifMore").hidden = true;
   $("favBtn").hidden = m === "quotes";
+  if (!keep && norm($("q").value)) tabOnly = true;
   $("gifMore").textContent = "Voir d'autres GIFs";
   if (m !== "sons") stopPlayer();
   if (m === "gifs") loadGifs().then(() => { buildChips(); renderGifs(); }).catch(() => $("status").textContent = "Les tapisseries n'ont pu être chargées.");
   else if (m === "quotes") loadQuotes().then(() => { buildChips(); renderQuotes(); }).catch(() => $("status").textContent = "Les grimoires n'ont pu être ouverts.");
   else { buildChips(); render(); }
 }
-$("tabQuotes").onclick = () => mode !== "quotes" && setMode("quotes");
-$("tabSons").onclick = () => mode !== "sons" && setMode("sons");
-$("tabGifs").onclick = () => mode !== "gifs" && setMode("gifs");
+$("tabQuotes").onclick = () => (mode !== "quotes" || unifiedOn()) && setMode("quotes");
+$("tabSons").onclick = () => (mode !== "sons" || unifiedOn()) && setMode("sons");
+$("tabGifs").onclick = () => (mode !== "gifs" || unifiedOn()) && setMode("gifs");
 
 function stopPlayer() {
-  if (player) player.pause();
+  if (player) player.pause(); FX.inkStop();
   document.querySelectorAll("li.playing").forEach(li => { li.classList.remove("playing"); li.querySelector(".play").innerHTML = ICON_PLAY; });
   playingKey = null;
 }
@@ -846,26 +1205,27 @@ function play(s, btn, li) {
   const same = playingKey === s.file;
   stopPlayer(); if (same) return;
   player = new Audio(urlOf(s));
-  playingKey = s.file; li.classList.add("playing"); btn.innerHTML = BARS;
+  playingKey = s.file; li.classList.add("playing"); btn.innerHTML = BARS; FX.inkStart(li, player);
   player.onended = stopPlayer;
   player.play().catch(() => { stopPlayer(); toast("Lecture impossible"); });
 }
 
 async function send(s, btn) {
   const url = urlOf(s);
+  FX.feather(btn);
   btn.disabled = true;
   try {
     let blob = blobs.get(s.file);
     if (!blob) { blob = await (await fetch(url)).blob(); blobs.set(s.file, blob); }
-    const name = s.title.replace(/[\\/:*?"<>|]/g, "").slice(0, 60) + (s.own ? ".wav" : ".mp3");
+    const name = anonName(s.num) + (s.own ? ".wav" : ".mp3");
     const file = new File([blob], name, { type: s.own ? "audio/wav" : "audio/mpeg" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
-    else if (navigator.share) await navigator.share({ title: s.title, url });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); toast("Le messager est parti"); }
+    else if (navigator.share) await navigator.share({ title: anonName(s.num), url });
     else location.href = url;
   } catch (e) {
     if (e.name === "AbortError") return;
     // Certains sites ne laissent pas récupérer le fichier : on partage alors le lien du son
-    try { if (navigator.share) { await navigator.share({ title: s.title, url }); return; } } catch (e2) { if (e2.name === "AbortError") return; }
+    try { if (navigator.share) { await navigator.share({ title: anonName(s.num), url }); return; } } catch (e2) { if (e2.name === "AbortError") return; }
     toast("Le messager s'est égaré, réessayez");
   } finally { btn.disabled = false; }
 }
@@ -878,6 +1238,8 @@ function toast(msg) {
 
 $("favBtn").onclick = () => { onlyFavs = !onlyFavs; $("favBtn").classList.toggle("on", onlyFavs); refresh(); };
 $("randomBtn").onclick = () => {
+  if (unifiedOn() || !$("unified").hidden) { tabOnly = true; leaveUnified(); setMode(mode === "quotes" || mode === "gifs" ? mode : "sons", true); }
+  tabOnly = true;
   if (mode === "gifs") { if (gifs && gifs.length) openViewer(gifs[Math.floor(Math.random() * gifs.length)]); return; }
   if (mode === "quotes") { if (quotes && quotes.length) { charFilter = ""; $("q").value = quotes[Math.floor(Math.random() * quotes.length)].text; buildChips(); renderQuotes(); } return; }
   if (!sounds.length) return;
@@ -887,6 +1249,7 @@ $("randomBtn").onclick = () => {
   const li = $("list").querySelector("li"); if (li) play(s, li.querySelector(".play"), li);
 };
 $("bigL").innerHTML = lettrine("R", 58, true);
+fxInit();
 let deb;
 $("q").addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(refresh, 120); });
 
