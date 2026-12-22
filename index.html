@@ -152,6 +152,55 @@
 
   .banner-top { display: block; margin: calc(env(safe-area-inset-top) + 22px) auto 0; width: 80%; max-width: 340px; height: auto; }
 
+  #gifgrid[hidden], .more[hidden], #list[hidden] { display: none !important; }
+  /* Onglets Sons / GIFs */
+  .tabs { display: flex; justify-content: center; gap: 0; margin: 10px 0 2px; }
+  .tab {
+    font-family: "Uncial Antiqua", "IM Fell English", serif; font-size: 15px; color: var(--ink2);
+    background: transparent; border: 1px solid var(--ink2); padding: 7px 16px; letter-spacing: .02em;
+  }
+  .tab + .tab { border-left: 0; }
+  .tab:first-child { border-radius: 14px 0 0 14px; } .tab:last-child { border-radius: 0 14px 14px 0; }
+  .tab.on { background: var(--ink); color: var(--paper); }
+
+  /* Grille de GIFs */
+  #gifgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 4px 20px 10px; }
+  .gif {
+    border: 0; padding: 0; background: none; text-align: left; cursor: pointer; animation: ink .5s ease both;
+  }
+  .gif .frame {
+    position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: rgba(60,40,20,.15);
+    border: 1px solid var(--ink2); box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px rgba(82,63,43,.35);
+  }
+  .gif img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gif .star { position: absolute; top: 4px; right: 6px; color: #f3d58a; font-size: 16px; text-shadow: 0 0 3px #000; }
+  .gif .cap { font-family: "Uncial Antiqua", "IM Fell English", serif; font-size: 13.5px; line-height: 1.25; color: var(--ink); margin-top: 8px; }
+  .gif .who { font-family: "IM Fell English", serif; font-style: italic; font-size: 12.5px; color: var(--rubric); }
+  .more {
+    display: block; margin: 8px auto 30px; font-family: "Uncial Antiqua", serif; font-size: 15px;
+    background: transparent; color: var(--ink); border: 1px solid var(--ink2); padding: 9px 20px; border-radius: 3px;
+  }
+
+  /* Visionneuse */
+  #viewer {
+    position: fixed; inset: 0; z-index: 30; background: rgba(15,10,6,.82); display: flex;
+    align-items: center; justify-content: center; padding: 20px; animation: ink .25s ease both;
+  }
+  #viewer[hidden] { display: none; }
+  .v-card {
+    width: 100%; max-width: 460px; background: var(--paper); padding: 14px 14px 12px;
+    border: 1px solid var(--ink2); box-shadow: 0 0 0 5px var(--paper), 0 0 0 6px rgba(82,63,43,.5), 0 20px 60px rgba(0,0,0,.6);
+  }
+  .v-card img { width: 100%; display: block; border: 1px solid var(--ink2); background: #1a130c; min-height: 120px; }
+  .v-quote { font-family: "Uncial Antiqua", "IM Fell English", serif; font-size: 18px; margin: 12px 2px 2px; color: var(--ink); }
+  .v-meta { font-family: "IM Fell English", serif; font-style: italic; color: var(--rubric); font-size: 14px; margin: 0 2px; }
+  .v-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+  .v-send {
+    font-family: "Uncial Antiqua", serif; font-size: 15px; color: var(--paper); background: var(--ink);
+    border: 0; padding: 10px 16px; border-radius: 3px;
+  }
+  .v-send:disabled { opacity: .5; }
+
   #toast {
     position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 20;
     transform: translate(-50%, 20px); opacity: 0; transition: .35s; white-space: nowrap;
@@ -202,16 +251,41 @@
       <button class="link" id="randomBtn">Au hasard</button>
       <button class="link" id="favBtn">Favoris</button>
     </div>
+    <div class="tabs">
+      <button class="tab on" id="tabSons">Répliques sonores</button>
+      <button class="tab" id="tabGifs">GIFs</button>
+    </div>
     <div class="chips" id="chips"></div>
   </header>
   <div id="status">On déroule les parchemins…</div>
   <ul id="list"></ul>
-  <p class="colophon">Extraits issus du projet libre Kaamelott Soundboard.</p>
+  <div id="gifgrid" hidden></div>
+  <button class="more" id="gifMore" hidden>Voir d'autres GIFs</button>
+  <p class="colophon">Sons issus des projets libres Kaamelott Soundboard, KaamelottBot et API Kaamelott.<br>GIFs issus du projet libre Kaamelott Gifboard.</p>
 </div>
 <div id="toast"></div>
+<div id="viewer" hidden>
+  <div class="v-card">
+    <img id="vImg" alt="">
+    <div class="v-quote" id="vQuote"></div>
+    <div class="v-meta" id="vMeta"></div>
+    <div class="v-actions">
+      <button class="link" id="vFav">☆ Favori</button>
+      <button class="v-send" id="vSend">Envoyer le GIF</button>
+      <button class="link" id="vClose">Fermer</button>
+    </div>
+  </div>
+</div>
 
 <script>
 const BASE = "https://raw.githubusercontent.com/2ec0b4/kaamelott-soundboard/master/sounds/";
+const GIF_BASE = "https://raw.githubusercontent.com/kaamelott-gifboard/kaamelott-gifboard/main/";
+// Répliques absentes du projet principal, trouvées dans d'autres projets libres
+const EXTRA = [{"character": "Lancelot", "episode": "Livre IV, 34 - Les Novices", "file": "x-grosse_pucelle.mp3", "title": "Pour tout vous dire, je crois pas que ce soit bon pour mon autorité que mes soldats apprennent que je suis une grosse pucelle !", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/grosse_pucelle.mp3"}, {"character": "Perceval", "episode": "Livre III - Chante Sloubi", "file": "x-sloubi.mp3", "title": "Quand on remporte le tour à Sloubi, on a quatorze solutions possibles", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/sloubi.mp3"}, {"character": "Perceval", "episode": "", "file": "x-vos_aventures.mp3", "title": "Ouais bah vous de toutes façons vos aventures c'est de la merde", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/vos_aventures.mp3"}, {"character": "Perceval", "episode": "Livre III - La poétique", "file": "x-mi_taupe_mi_deesse.mp3", "title": "Les 3 actes, c'est les bonnes femmes qui sont mi-taupes mi-déesses, et qui ont forcé les mecs de Bethléem à construire les pyramides.", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/mi_taupe_mi_deesse.mp3"}, {"character": "Le Maître d'armes", "episode": "Livre IV, 82 - Corpore sano II", "file": "x-zizi_en_pointe.mp3", "title": "Du nerf, mon lapinou !… Vous allez vous faire tailler le zizi en pointe !", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/zizi_en_pointe.mp3"}, {"character": "Arthur", "episode": "Livre II, 92 - Excalibur et le Destin", "file": "x-belle_vie_et_con.mp3", "title": "Est-ce que vous croyez qu'on peut être complètement con et avoir quand même une belle vie ?", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/belle_vie_et_con.mp3"}, {"character": "Le Maître d'armes", "episode": "Livre II, 52 - Excalibur et le Destin", "file": "x-en_garde_ma_biquette.mp3", "title": "En garde, ma biquette ! Je vais vous découper le gras du cul, ça vous fera ça de moins à trimbaler !", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/en_garde_ma_biquette.mp3"}, {"character": "Arthur", "episode": "Livre I - Les Défis de Merlin", "file": "x-ce_que_cest_votre_truc.mp3", "title": "Un jour faudra vraiment que vous me disiez ce que c'est votre truc", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/ce_que_cest_votre_truc.mp3"}, {"character": "Arthur", "episode": "Livre I - Les Défis de Merlin", "file": "x-vous_avez_plus_pris_de_la_pucelle.mp3", "title": "Vous avez plus pris de la pucelle.", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/vous_avez_plus_pris_de_la_pucelle.mp3"}, {"character": "Guenièvre", "episode": "Livre IV, 34 - Les Novices", "file": "x-sorti_du_sable.mp3", "title": "Eh ben, on est pas sortie du sable !", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/sorti_du_sable.mp3"}, {"character": "Arthur & Perceval", "episode": "Livre IV, 71 - Perceval Fait Raitournelle", "file": "x-pellican.mp3", "title": "Donc, on est d'accord : artichette, tichette de deux, tichette de trois, tichette de vingt et un, michette, chedec, mik, zganadabarlane, raisiné et raitournelle.", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/pellican.mp3"}, {"character": "Le Maître d'armes & Guenièvre", "episode": "Livre II, 31 - Ivresse", "file": "x-tatouer.mp3", "title": "Moi, une fois, j'étais soûl comme cochon, je me suis fait tatouer J'aime le raisin de table sur la miche droite, et ça y est toujours ! Moi une fois j'ai pissé par la fenêtre", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/tatouer.mp3"}, {"character": "Perceval", "episode": "Livre III, 50 - Chante Sloubi", "file": "x-chante_sloubi.mp3", "title": "Comme vous êtes second, vous avez plus que dix-neuf solutions possibles : soit vous passez ; soit vous sciez en deux les cinquante poutrelles de trente pieds, mais ça c'est quand on joue avec les bouts de bois. Sinon c'est les relances : doublette ; jeu carré ; jeu de piste ; jeu gagnant ; jeu moulin ; jeu-jeu ; joue-jeu ; joue-joue ; joue-jié ; joue-ganou ; gagnar ; catakt ; tacat ; cacatac ; cagat-cata et ratacat-mic. Ou : chante Sloubi. Nous, on va faire que chante Sloubi.", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/chante_sloubi.mp3"}, {"character": "Gauvain", "episode": "Livre III, 77 - Arthur In Love", "file": "x-je_cligne_de_loeil.mp3", "title": "Qu'est-ce que c'est que ça ? Je cligne de l'oeil mon oncle. Rendez-vous compte hier encore j'en étais incapable.", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/je_cligne_de_loeil.mp3"}, {"character": "Le Roi Burgonde", "episode": "Livre IV, 63 - Le Jeu de la guerre", "file": "x-jouer_guerre_salsifi.mp3", "title": "Jouer ! Guerre ! Salsifis !", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/jouer_guerre_salsifi.mp3"}, {"character": "Le Roi Burgonde", "episode": "Livre IV, 63 - Le Jeu de la guerre", "file": "x-fruit_au_sirop.mp3", "title": "j apprécie les fruits au sirop !", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/fruit_au_sirop.mp3"}, {"character": "", "episode": "", "file": "s-cest_dur.mp3", "title": "C'est dur", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/cest_dur.mp3"}, {"character": "", "episode": "", "file": "s-crame_famille.mp3", "title": "Crame la famille", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/crame_famille.mp3"}, {"character": "", "episode": "", "file": "s-exagerer_non.mp3", "title": "Exagérer ? Non", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/exagerer_non.mp3"}, {"character": "", "episode": "", "file": "s-ha_cest_ça.mp3", "title": "Ha, c'est ça", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/ha_cest_%C3%A7a.mp3"}, {"character": "", "episode": "", "file": "s-je_vois.mp3", "title": "Je vois", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/je_vois.mp3"}, {"character": "", "episode": "", "file": "s-jsais_pas_cqui_vous_faut.mp3", "title": "J'sais pas c'qu'il vous faut", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/jsais_pas_cqui_vous_faut.mp3"}, {"character": "", "episode": "", "file": "s-mais_une_tenue_officielle_vous_n_avez_cas_considerer_que_je_suis_officiellement_cul_nue.mp3", "title": "Une tenue officielle ? Vous n'avez qu'à considérer que je suis officiellement cul nue", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/mais_une_tenue_officielle_vous_n_avez_cas_considerer_que_je_suis_officiellement_cul_nue.mp3"}, {"character": "", "episode": "", "file": "s-mavez_lair_en_forme.mp3", "title": "Vous m'avez l'air en forme", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/mavez_lair_en_forme.mp3"}, {"character": "", "episode": "", "file": "s-pour_le_detail_je_sais_pas.mp3", "title": "Pour le détail, je sais pas", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/pour_le_detail_je_sais_pas.mp3"}];
+const urlOf = s => s.src || BASE + encodeURIComponent(s.file);
+let mode = "sons", gifs = null, gfavs = new Set(), gifShown = 0, gifRes = [], current = null;
+try { gfavs = new Set(JSON.parse(localStorage.getItem("gfavs") || "[]")); } catch (e) {}
+const saveGfavs = () => { try { localStorage.setItem("gfavs", JSON.stringify([...gfavs])); } catch (e) {} };
 let sounds = [], favs = new Set(), onlyFavs = false, charFilter = "";
 let player = null, playingKey = null;
 const blobs = new Map();
@@ -230,7 +304,7 @@ function pickGate() {
 function openGate(withSound) {
   if (opened) return; opened = true;
   if (withSound && gateSound) {
-    try { const a = new Audio(BASE + encodeURIComponent(gateSound.file)); a.play().catch(() => {}); } catch (e) {}
+    try { const a = new Audio(urlOf(gateSound)); a.play().catch(() => {}); } catch (e) {}
   }
   setTimeout(() => $("gate").classList.add("open"), withSound ? 350 : 0);
 }
@@ -315,19 +389,21 @@ const BARS = '<span class="bars"><i></i><i></i><i></i></span>';
 
 function buildChips() {
   const count = {};
-  sounds.forEach(s => { const c = s.character.split(" - ")[0].trim(); s._c = c; count[c] = (count[c] || 0) + 1; });
+  if (mode === "gifs" && gifs) gifs.forEach(g => g.characters.forEach(c => count[c] = (count[c] || 0) + 1));
+  else sounds.forEach(s => { const c = s.character.split(" - ")[0].split(" & ")[0].trim(); s._c = c; if (c) count[c] = (count[c] || 0) + 1; });
   const top = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 14).map(e => e[0]);
   $("chips").innerHTML = "";
   ["Tous", ...top].forEach(c => {
     const b = document.createElement("button");
     b.className = "link" + ((c === "Tous" && !charFilter) || c === charFilter ? " on" : "");
     b.textContent = c;
-    b.onclick = () => { charFilter = c === "Tous" ? "" : c; buildChips(); render(); };
+    b.onclick = () => { charFilter = c === "Tous" ? "" : c; buildChips(); refresh(); };
     $("chips").appendChild(b);
   });
 }
 
 function render() {
+  if (!sounds.length) { $("status").textContent = "Les parchemins n'ont pu être chargés. Vérifiez votre connexion."; $("list").innerHTML = ""; return; }
   const q = norm($("q").value);
   let res = sounds.filter(s => (!onlyFavs || favs.has(s.file)) && (!charFilter || s._c === charFilter));
   res = res.map(s => [score(s, q), s]).filter(r => r[0] > 0).sort((a, b) => b[0] - a[0]).map(r => r[1]);
@@ -365,6 +441,86 @@ function toggleFav(s, btn) {
   saveFavs(); if (onlyFavs) render();
 }
 
+/* ---------- GIFs ---------- */
+function loadGifs() {
+  if (gifs) return Promise.resolve();
+  $("status").textContent = "On décroche les tapisseries…";
+  return fetch(GIF_BASE + "gifs.json").then(r => r.json()).then(data => {
+    gifs = data.map(g => {
+      const ep = g.episode ? g.episode.replace(/^S0?(\d+)E(\d+)$/, (m, a, b) => `Livre ${["", "I", "II", "III", "IV", "V", "VI"][+a] || a}, épisode ${+b}`) : "";
+      const n = norm(`${g.quote} ${g.characters.join(" ")} ${ep}`);
+      return { ...g, ep, _n: n, _w: n.split(" ") };
+    });
+  });
+}
+function renderGifs(append) {
+  if (!gifs) return;
+  const grid = $("gifgrid");
+  if (!append) {
+    const q = norm($("q").value);
+    let res = gifs.filter(g => (!onlyFavs || gfavs.has(g.slug)) && (!charFilter || g.characters.includes(charFilter)));
+    gifRes = res.map(g => [score(g, q), g]).filter(r => r[0] > 0).sort((a, b) => b[0] - a[0]).map(r => r[1]);
+    grid.innerHTML = ""; gifShown = 0;
+    $("status").textContent = gifRes.length ? `${gifRes.length} GIF${gifRes.length > 1 ? "s" : ""}` : "";
+    if (!gifRes.length) grid.innerHTML = `<div class="empty" style="grid-column:1/-1">${onlyFavs && !gfavs.size ? "Aucun GIF favori pour l'heure." : "Rien de tel dans les tapisseries."}</div>`;
+  }
+  gifRes.slice(gifShown, gifShown + 30).forEach((g, i) => {
+    const b = document.createElement("button");
+    b.className = "gif"; b.style.animationDelay = Math.min(i, 10) * 30 + "ms";
+    b.innerHTML = `<div class="frame"><img loading="lazy" alt=""></div><div class="cap"></div><div class="who"></div>`;
+    b.querySelector("img").src = GIF_BASE + "public/gifs/" + encodeURIComponent(g.filename);
+    if (gfavs.has(g.slug)) b.querySelector(".frame").insertAdjacentHTML("beforeend", '<span class="star">★</span>');
+    b.querySelector(".cap").textContent = g.quote;
+    b.querySelector(".who").textContent = (g.characters_speaking.length ? g.characters_speaking : g.characters).join(", ");
+    b.onclick = () => openViewer(g);
+    grid.appendChild(b);
+  });
+  gifShown += 30;
+  $("gifMore").hidden = gifShown >= gifRes.length;
+}
+function openViewer(g) {
+  current = g;
+  $("vImg").src = GIF_BASE + "public/gifs/" + encodeURIComponent(g.filename);
+  $("vQuote").textContent = g.quote;
+  $("vMeta").textContent = [g.characters.join(", "), g.ep].filter(Boolean).join(" · ");
+  $("vFav").textContent = gfavs.has(g.slug) ? "★ Favori" : "☆ Favori";
+  $("viewer").hidden = false;
+}
+$("vClose").onclick = () => { $("viewer").hidden = true; };
+$("viewer").onclick = e => { if (e.target.id === "viewer") $("viewer").hidden = true; };
+$("vFav").onclick = () => {
+  const g = current; if (!g) return;
+  if (gfavs.has(g.slug)) gfavs.delete(g.slug); else { gfavs.add(g.slug); toast("Gardé dans vos favoris"); }
+  saveGfavs(); $("vFav").textContent = gfavs.has(g.slug) ? "★ Favori" : "☆ Favori"; renderGifs();
+};
+$("vSend").onclick = async () => {
+  const g = current; if (!g) return;
+  const url = GIF_BASE + "public/gifs/" + encodeURIComponent(g.filename);
+  $("vSend").disabled = true;
+  try {
+    let blob = blobs.get(url);
+    if (!blob) { blob = await (await fetch(url)).blob(); blobs.set(url, blob); }
+    const file = new File([blob], g.slug + ".gif", { type: "image/gif" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+    else if (navigator.share) await navigator.share({ title: g.quote, url });
+    else location.href = url;
+  } catch (e) {
+    if (e.name !== "AbortError") toast("Le messager s'est égaré, réessayez");
+  } finally { $("vSend").disabled = false; }
+};
+$("gifMore").onclick = () => renderGifs(true);
+
+function refresh() { mode === "gifs" ? renderGifs() : render(); }
+function setMode(m) {
+  mode = m; charFilter = ""; onlyFavs = false; $("favBtn").classList.remove("on");
+  $("tabSons").classList.toggle("on", m === "sons"); $("tabGifs").classList.toggle("on", m === "gifs");
+  $("list").hidden = m === "gifs"; $("gifgrid").hidden = m !== "gifs"; $("gifMore").hidden = true;
+  if (m === "gifs") { stopPlayer(); loadGifs().then(() => { buildChips(); renderGifs(); }).catch(() => $("status").textContent = "Les tapisseries n'ont pu être chargées."); }
+  else { buildChips(); render(); }
+}
+$("tabSons").onclick = () => mode !== "sons" && setMode("sons");
+$("tabGifs").onclick = () => mode !== "gifs" && setMode("gifs");
+
 function stopPlayer() {
   if (player) player.pause();
   document.querySelectorAll("li.playing").forEach(li => { li.classList.remove("playing"); li.querySelector(".play").innerHTML = ICON_PLAY; });
@@ -373,14 +529,14 @@ function stopPlayer() {
 function play(s, btn, li) {
   const same = playingKey === s.file;
   stopPlayer(); if (same) return;
-  player = new Audio(BASE + encodeURIComponent(s.file));
+  player = new Audio(urlOf(s));
   playingKey = s.file; li.classList.add("playing"); btn.innerHTML = BARS;
   player.onended = stopPlayer;
   player.play().catch(() => { stopPlayer(); toast("Lecture impossible"); });
 }
 
 async function send(s, btn) {
-  const url = BASE + encodeURIComponent(s.file);
+  const url = urlOf(s);
   btn.disabled = true;
   try {
     let blob = blobs.get(s.file);
@@ -401,8 +557,9 @@ function toast(msg) {
   clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1800);
 }
 
-$("favBtn").onclick = () => { onlyFavs = !onlyFavs; $("favBtn").classList.toggle("on", onlyFavs); render(); };
+$("favBtn").onclick = () => { onlyFavs = !onlyFavs; $("favBtn").classList.toggle("on", onlyFavs); refresh(); };
 $("randomBtn").onclick = () => {
+  if (mode === "gifs") { if (gifs && gifs.length) openViewer(gifs[Math.floor(Math.random() * gifs.length)]); return; }
   if (!sounds.length) return;
   const s = sounds[Math.floor(Math.random() * sounds.length)];
   onlyFavs = false; charFilter = ""; $("favBtn").classList.remove("on");
@@ -411,12 +568,12 @@ $("randomBtn").onclick = () => {
 };
 $("bigL").innerHTML = lettrine("R", 58, true);
 let deb;
-$("q").addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(render, 120); });
+$("q").addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(refresh, 120); });
 
 fetch(BASE + "sounds.json")
   .then(r => r.json())
   .then(data => {
-    sounds = data.map(s => { const n = norm(`${s.title} ${s.character} ${s.episode}`); return { ...s, _n: n, _w: n.split(" ") }; });
+    sounds = data.concat(EXTRA).map(s => { const n = norm(`${s.title} ${s.character} ${s.episode}`); return { ...s, _n: n, _w: n.split(" ") }; });
     buildChips(); render(); pickGate();
   })
   .catch(() => $("status").textContent = "Les parchemins n'ont pu être chargés. Vérifiez votre connexion.");
