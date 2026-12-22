@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Validation des nouveaux sons</title>
+<link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#d8c49c; --ink:#261b11; --ink2:#523f2b; --faded:#7a6548; --rule:#b59c6f; --red:#8b2a1c; --green:#3d5a32; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:"IM Fell English", Georgia, serif;
+    padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 120px); }
+  h1 { font-family:"Uncial Antiqua", serif; font-weight:400; font-size:24px; text-align:center; margin:4px 0 4px; }
+  .intro { text-align:center; font-style:italic; color:var(--ink2); font-size:15px; margin:0 0 14px; }
+  .count { text-align:center; font-family:"Uncial Antiqua", serif; font-size:14px; margin-bottom:10px; }
+  .item { border-bottom:1px solid var(--rule); padding:12px 2px; display:grid; grid-template-columns:40px 1fr; gap:4px 10px; align-items:center; }
+  .play { width:40px; height:40px; border-radius:50%; border:1px solid var(--ink2); background:transparent; color:var(--ink); font-size:15px; }
+  .play.on { background:var(--ink); color:var(--paper); }
+  .t { font-family:"Uncial Antiqua", serif; font-size:16px; line-height:1.25; }
+  .m { font-style:italic; color:var(--faded); font-size:13px; }
+  .m b { font-style:normal; color:var(--red); font-weight:400; }
+  .choice { grid-column:2; display:flex; gap:8px; margin-top:6px; }
+  .choice button { flex:1; font-family:"Uncial Antiqua", serif; font-size:14px; padding:8px 0; border-radius:3px;
+    border:1px solid var(--ink2); background:transparent; color:var(--ink); }
+  .choice .yes.on { background:var(--green); border-color:var(--green); color:#fff; }
+  .choice .no.on { background:var(--red); border-color:var(--red); color:#fff; }
+  .item.k .t { color:var(--green); } .item.r .t { color:var(--red); text-decoration:line-through; }
+  .err { grid-column:2; color:var(--red); font-size:13px; font-style:italic; }
+  .bar { position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);
+    background:var(--ink); color:var(--paper); display:flex; gap:10px; align-items:center; }
+  .bar span { flex:1; font-size:14px; }
+  .bar button { font-family:"Uncial Antiqua", serif; font-size:15px; background:var(--paper); color:var(--ink); border:0; padding:10px 14px; border-radius:3px; }
+  #out { width:100%; margin-top:16px; min-height:140px; font-family:inherit; font-size:14px; background:rgba(245,234,208,.6); border:1px solid var(--ink2); padding:10px; display:none; }
+</style>
+</head>
+<body>
+<h1>Nouveaux sons à valider</h1>
+<p class="intro">Écoutez chaque son, puis touchez « Garder » ou « Retirer ».<br>Vos choix restent enregistrés si vous fermez la page.</p>
+<div class="count" id="count"></div>
+<div id="list"></div>
+<textarea id="out" readonly></textarea>
+<div class="bar"><span id="sum"></span><button id="copy">Copier mes choix</button></div>
+<script>
+const ITEMS = [{"n": 1, "title": "Pour tout vous dire, je crois pas que ce soit bon pour mon autorité que mes soldats apprennent que je suis une grosse pucelle !", "who": "Lancelot", "ep": "Livre IV, 34 - Les Novices", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/grosse_pucelle.mp3", "from": "KaamelottBot", "id": "x-grosse_pucelle.mp3"}, {"n": 2, "title": "Quand on remporte le tour à Sloubi, on a quatorze solutions possibles", "who": "Perceval", "ep": "Livre III - Chante Sloubi", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/sloubi.mp3", "from": "KaamelottBot", "id": "x-sloubi.mp3"}, {"n": 3, "title": "Ouais bah vous de toutes façons vos aventures c'est de la merde", "who": "Perceval", "ep": "", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/vos_aventures.mp3", "from": "KaamelottBot", "id": "x-vos_aventures.mp3"}, {"n": 4, "title": "Les 3 actes, c'est les bonnes femmes qui sont mi-taupes mi-déesses, et qui ont forcé les mecs de Bethléem à construire les pyramides.", "who": "Perceval", "ep": "Livre III - La poétique", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/mi_taupe_mi_deesse.mp3", "from": "KaamelottBot", "id": "x-mi_taupe_mi_deesse.mp3"}, {"n": 5, "title": "Du nerf, mon lapinou !… Vous allez vous faire tailler le zizi en pointe !", "who": "Le Maître d'armes", "ep": "Livre IV, 82 - Corpore sano II", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/zizi_en_pointe.mp3", "from": "KaamelottBot", "id": "x-zizi_en_pointe.mp3"}, {"n": 6, "title": "Est-ce que vous croyez qu'on peut être complètement con et avoir quand même une belle vie ?", "who": "Arthur", "ep": "Livre II, 92 - Excalibur et le Destin", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/belle_vie_et_con.mp3", "from": "KaamelottBot", "id": "x-belle_vie_et_con.mp3"}, {"n": 7, "title": "En garde, ma biquette ! Je vais vous découper le gras du cul, ça vous fera ça de moins à trimbaler !", "who": "Le Maître d'armes", "ep": "Livre II, 52 - Excalibur et le Destin", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/en_garde_ma_biquette.mp3", "from": "KaamelottBot", "id": "x-en_garde_ma_biquette.mp3"}, {"n": 8, "title": "Un jour faudra vraiment que vous me disiez ce que c'est votre truc", "who": "Arthur", "ep": "Livre I - Les Défis de Merlin", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/ce_que_cest_votre_truc.mp3", "from": "KaamelottBot", "id": "x-ce_que_cest_votre_truc.mp3"}, {"n": 9, "title": "Vous avez plus pris de la pucelle.", "who": "Arthur", "ep": "Livre I - Les Défis de Merlin", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/vous_avez_plus_pris_de_la_pucelle.mp3", "from": "KaamelottBot", "id": "x-vous_avez_plus_pris_de_la_pucelle.mp3"}, {"n": 10, "title": "Eh ben, on est pas sortie du sable !", "who": "Guenièvre", "ep": "Livre IV, 34 - Les Novices", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/sorti_du_sable.mp3", "from": "KaamelottBot", "id": "x-sorti_du_sable.mp3"}, {"n": 11, "title": "Donc, on est d'accord : artichette, tichette de deux, tichette de trois, tichette de vingt et un, michette, chedec, mik, zganadabarlane, raisiné et raitournelle.", "who": "Arthur & Perceval", "ep": "Livre IV, 71 - Perceval Fait Raitournelle", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/pellican.mp3", "from": "KaamelottBot", "id": "x-pellican.mp3"}, {"n": 12, "title": "Moi, une fois, j'étais soûl comme cochon, je me suis fait tatouer J'aime le raisin de table sur la miche droite, et ça y est toujours ! Moi une fois j'ai pissé par la fenêtre", "who": "Le Maître d'armes & Guenièvre", "ep": "Livre II, 31 - Ivresse", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/tatouer.mp3", "from": "KaamelottBot", "id": "x-tatouer.mp3"}, {"n": 13, "title": "Comme vous êtes second, vous avez plus que dix-neuf solutions possibles : soit vous passez ; soit vous sciez en deux les cinquante poutrelles de trente pieds, mais ça c'est quand on joue avec les bouts de bois. Sinon c'est les relances : doublette ; jeu carré ; jeu de piste ; jeu gagnant ; jeu moulin ; jeu-jeu ; joue-jeu ; joue-joue ; joue-jié ; joue-ganou ; gagnar ; catakt ; tacat ; cacatac ; cagat-cata et ratacat-mic. Ou : chante Sloubi. Nous, on va faire que chante Sloubi.", "who": "Perceval", "ep": "Livre III, 50 - Chante Sloubi", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/chante_sloubi.mp3", "from": "KaamelottBot", "id": "x-chante_sloubi.mp3"}, {"n": 14, "title": "Qu'est-ce que c'est que ça ? Je cligne de l'oeil mon oncle. Rendez-vous compte hier encore j'en étais incapable.", "who": "Gauvain", "ep": "Livre III, 77 - Arthur In Love", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/je_cligne_de_loeil.mp3", "from": "KaamelottBot", "id": "x-je_cligne_de_loeil.mp3"}, {"n": 15, "title": "Jouer ! Guerre ! Salsifis !", "who": "Le Roi Burgonde", "ep": "Livre IV, 63 - Le Jeu de la guerre", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/jouer_guerre_salsifi.mp3", "from": "KaamelottBot", "id": "x-jouer_guerre_salsifi.mp3"}, {"n": 16, "title": "j apprécie les fruits au sirop !", "who": "Le Roi Burgonde", "ep": "Livre IV, 63 - Le Jeu de la guerre", "src": "https://raw.githubusercontent.com/pumbaa666/KaamelottBot/master/sounds/fruit_au_sirop.mp3", "from": "KaamelottBot", "id": "x-fruit_au_sirop.mp3"}, {"n": 17, "title": "C'est dur", "who": "", "ep": "", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/cest_dur.mp3", "from": "API Kaamelott", "id": "s-cest_dur.mp3"}, {"n": 18, "title": "Crame la famille", "who": "", "ep": "", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/crame_famille.mp3", "from": "API Kaamelott", "id": "s-crame_famille.mp3"}, {"n": 19, "title": "Exagérer ? Non", "who": "", "ep": "", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/exagerer_non.mp3", "from": "API Kaamelott", "id": "s-exagerer_non.mp3"}, {"n": 20, "title": "Ha, c'est ça", "who": "", "ep": "", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/ha_cest_%C3%A7a.mp3", "from": "API Kaamelott", "id": "s-ha_cest_ça.mp3"}, {"n": 21, "title": "Je vois", "who": "", "ep": "", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/je_vois.mp3", "from": "API Kaamelott", "id": "s-je_vois.mp3"}, {"n": 22, "title": "J'sais pas c'qu'il vous faut", "who": "", "ep": "", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/jsais_pas_cqui_vous_faut.mp3", "from": "API Kaamelott", "id": "s-jsais_pas_cqui_vous_faut.mp3"}, {"n": 23, "title": "Une tenue officielle ? Vous n'avez qu'à considérer que je suis officiellement cul nue", "who": "", "ep": "", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/mais_une_tenue_officielle_vous_n_avez_cas_considerer_que_je_suis_officiellement_cul_nue.mp3", "from": "API Kaamelott", "id": "s-mais_une_tenue_officielle_vous_n_avez_cas_considerer_que_je_suis_officiellement_cul_nue.mp3"}, {"n": 24, "title": "Vous m'avez l'air en forme", "who": "", "ep": "", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/mavez_lair_en_forme.mp3", "from": "API Kaamelott", "id": "s-mavez_lair_en_forme.mp3"}, {"n": 25, "title": "Pour le détail, je sais pas", "who": "", "ep": "", "src": "https://raw.githubusercontent.com/sin0light/api-kaamelott/master/assets/sounds/pour_le_detail_je_sais_pas.mp3", "from": "API Kaamelott", "id": "s-pour_le_detail_je_sais_pas.mp3"}, {"n": 26, "title": "Moi, en général, je lui réponds merde", "who": "Léodagan", "ep": "", "src": "https://www.myinstants.com/media/sounds/kaamelott-moi-en-general-je-lui-reponds-merde.mp3", "from": "Myinstants", "id": "m-kaamelott-moi-en-general-je-lui-reponds-merde.mp3"}, {"n": 27, "title": "Un peu con, lui", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/un-peu-con-lui_b9zwFax.mp3", "from": "Myinstants", "id": "m-un-peu-con-lui_b9zwFax.mp3"}, {"n": 28, "title": "Dans sa mouille", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/dans-sa-mouille.mp3", "from": "Myinstants", "id": "m-dans-sa-mouille.mp3"}, {"n": 29, "title": "C'est pas Joe le clodo", "who": "Arthur", "ep": "", "src": "https://www.myinstants.com/media/sounds/c_est_pas_jo_l_clodo-xr8e9v.mp3", "from": "Myinstants", "id": "m-c_est_pas_jo_l_clodo-xr8e9v.mp3"}, {"n": 30, "title": "Impressionnant, Lancelot", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/impressionnant-lancelot.mp3", "from": "Myinstants", "id": "m-impressionnant-lancelot.mp3"}, {"n": 31, "title": "Discours pourri", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/discours-pourri.mp3", "from": "Myinstants", "id": "m-discours-pourri.mp3"}, {"n": 32, "title": "Mes chers camarades", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/mes-chers-camarades.mp3", "from": "Myinstants", "id": "m-mes-chers-camarades.mp3"}, {"n": 33, "title": "Eh toc !", "who": "Perceval", "ep": "", "src": "https://www.myinstants.com/media/sounds/kaamelott-eh-toc.mp3", "from": "Myinstants", "id": "m-kaamelott-eh-toc.mp3"}, {"n": 34, "title": "Comme une vieille crotte", "who": "Bohort", "ep": "", "src": "https://www.myinstants.com/media/sounds/kaamelott-comme-une-vieille-crotte.mp3", "from": "Myinstants", "id": "m-kaamelott-comme-une-vieille-crotte.mp3"}, {"n": 35, "title": "On se marre", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/kaamelott-on-se-marre.mp3", "from": "Myinstants", "id": "m-kaamelott-on-se-marre.mp3"}, {"n": 36, "title": "Les Irlandaises", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/vulgaires-irlandaises.mp3", "from": "Myinstants", "id": "m-vulgaires-irlandaises.mp3"}, {"n": 37, "title": "Tas de cailloux", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/tas-de-callious.mp3", "from": "Myinstants", "id": "m-tas-de-callious.mp3"}, {"n": 38, "title": "Le barde (sans un bout de fromage)", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/sans-un-bout-de-fromage.mp3", "from": "Myinstants", "id": "m-sans-un-bout-de-fromage.mp3"}, {"n": 39, "title": "Réserve de flèches", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/reserve-de-fleches.mp3", "from": "Myinstants", "id": "m-reserve-de-fleches.mp3"}, {"n": 40, "title": "Les noix", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/les-noix.mp3", "from": "Myinstants", "id": "m-les-noix.mp3"}, {"n": 41, "title": "Le persil", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/le-persil.mp3", "from": "Myinstants", "id": "m-le-persil.mp3"}, {"n": 42, "title": "Dent de furet", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/dent-de-furet.mp3", "from": "Myinstants", "id": "m-dent-de-furet.mp3"}, {"n": 43, "title": "De la viande", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/de-la-viande.mp3", "from": "Myinstants", "id": "m-de-la-viande.mp3"}, {"n": 44, "title": "Le CV de Merlin", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/cv-merlin.mp3", "from": "Myinstants", "id": "m-cv-merlin.mp3"}, {"n": 45, "title": "Un corbeau décédé", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/corbeau-decede.mp3", "from": "Myinstants", "id": "m-corbeau-decede.mp3"}, {"n": 46, "title": "Bousille sa gueule", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/bousille-sa-gueule.mp3", "from": "Myinstants", "id": "m-bousille-sa-gueule.mp3"}, {"n": 47, "title": "Bocal à anchois", "who": "", "ep": "", "src": "https://www.myinstants.com/media/sounds/bocal-a-anchois.mp3", "from": "Myinstants", "id": "m-bocal-a-anchois.mp3"}, {"n": 48, "title": "Le grand spectacle de la souffrance", "who": "Guethenoc", "ep": "", "src": "https://www.myinstants.com/media/sounds/grandspectacledelaviolence.mp3", "from": "Myinstants", "id": "m-grandspectacledelaviolence.mp3"}, {"n": 49, "title": "Les papayous de canard", "who": "Kadoc", "ep": "", "src": "https://www.myinstants.com/media/sounds/les-papayou-de-carnard.mp3", "from": "Myinstants", "id": "m-les-papayou-de-carnard.mp3"}];
+let choices = {}; try { choices = JSON.parse(localStorage.getItem("revue") || "{}"); } catch (e) {}
+const save = () => { try { localStorage.setItem("revue", JSON.stringify(choices)); } catch (e) {} };
+let audio = null, playing = null;
+const list = document.getElementById("list");
+ITEMS.forEach(it => {
+  const d = document.createElement("div"); d.className = "item"; d.id = "i" + it.n;
+  d.innerHTML = `<button class="play">▶</button><div><div class="t"></div><div class="m"></div></div>
+    <div class="choice"><button class="yes">Garder</button><button class="no">Retirer</button></div>`;
+  d.querySelector(".t").textContent = it.n + ". " + it.title;
+  d.querySelector(".m").innerHTML = `<b></b>${it.who || it.ep ? " · " : ""}<span></span>`;
+  d.querySelector(".m b").textContent = it.from;
+  d.querySelector(".m span").textContent = [it.who, it.ep].filter(Boolean).join(" · ");
+  const btn = d.querySelector(".play");
+  btn.onclick = () => {
+    if (audio) { audio.pause(); document.querySelectorAll(".play.on").forEach(b => { b.classList.remove("on"); b.textContent = "▶"; }); }
+    if (playing === it.n) { playing = null; return; }
+    audio = new Audio(it.src); playing = it.n; btn.classList.add("on"); btn.textContent = "■";
+    audio.onended = () => { btn.classList.remove("on"); btn.textContent = "▶"; playing = null; };
+    audio.play().catch(() => {
+      btn.classList.remove("on"); btn.textContent = "▶"; playing = null;
+      if (!d.querySelector(".err")) d.insertAdjacentHTML("beforeend", '<div class="err">Ce son ne se lance pas. À retirer ?</div>');
+    });
+  };
+  d.querySelector(".yes").onclick = () => { choices[it.n] = choices[it.n] === "k" ? undefined : "k"; save(); paint(); };
+  d.querySelector(".no").onclick = () => { choices[it.n] = choices[it.n] === "r" ? undefined : "r"; save(); paint(); };
+  list.appendChild(d);
+});
+function paint() {
+  let k = 0, r = 0;
+  ITEMS.forEach(it => {
+    const d = document.getElementById("i" + it.n), c = choices[it.n];
+    d.classList.toggle("k", c === "k"); d.classList.toggle("r", c === "r");
+    d.querySelector(".yes").classList.toggle("on", c === "k"); d.querySelector(".no").classList.toggle("on", c === "r");
+    if (c === "k") k++; if (c === "r") r++;
+  });
+  document.getElementById("count").textContent = `${ITEMS.length} sons · ${ITEMS.length - k - r} à écouter`;
+  document.getElementById("sum").textContent = `${k} gardés · ${r} retirés`;
+}
+paint();
+document.getElementById("copy").onclick = async () => {
+  const line = c => ITEMS.filter(it => choices[it.n] === c).map(it => it.n + ". " + it.title).join("\n") || "(aucun)";
+  const rest = ITEMS.filter(it => !choices[it.n]).map(it => it.n + ". " + it.title).join("\n");
+  const txt = `GARDER :\n${line("k")}\n\nRETIRER :\n${line("r")}` + (rest ? `\n\nPAS ENCORE DÉCIDÉ :\n${rest}` : "");
+  const out = document.getElementById("out"); out.value = txt; out.style.display = "block";
+  try { await navigator.clipboard.writeText(txt); document.getElementById("copy").textContent = "Copié !"; }
+  catch (e) { out.select(); document.getElementById("copy").textContent = "Sélectionnez le texte"; }
+  setTimeout(() => document.getElementById("copy").textContent = "Copier mes choix", 2500);
+};
+</script>
+</body>
+</html>
